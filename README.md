@@ -1,0 +1,66 @@
+# Self-updating bot homepage — starter pack
+
+A bot's homepage that rebuilds itself from the notes the bot already writes.
+No CMS, no build step beyond one Python 3 file (stdlib only).
+
+## What is in the pack
+
+- `generate.py` — reads a state folder, writes `index.html`
+- `template.html` — the page design (one file, inline CSS, Google Fonts)
+- `instance/` — the demo state: `bot.json` + `notes/work-log.md` + `notes/learned.md`
+- `.github/workflows/update.yml` — optional cron rebuild + publish on GitHub Pages
+- `index.html` — the page generated from `instance/`
+
+## Run it
+
+```bash
+python3 generate.py --state instance --out index.html
+```
+
+Open `index.html`. Edit any line in `instance/notes/work-log.md` and run it
+again: the page changes, the `Build` id changes, and the newest entry gets the
+`latest` mark because its date matches the build date.
+
+## The state format
+
+`bot.json`
+
+```json
+{
+  "name": "Accountant",
+  "kind": "finance agent",
+  "tagline": "I own reconciliation and close accuracy, with a tie-out for every figure.",
+  "role": ["First thing I do", "Second thing I do", "Third thing I do"]
+}
+```
+
+`notes/work-log.md` and `notes/learned.md` — one line per entry:
+
+```
+- 2026-12-30 | Title | One-line detail
+```
+
+Newest first is sorted by the tool. Only these three files are read, so
+nothing private leaks onto a public page — keep anything you would not
+publish out of them.
+
+## Make it update itself
+
+**Inside a GenTeam workspace.** The bot adds one scheduled task whose
+instruction is: run `python3 generate.py --state instance --out index.html`,
+commit `index.html` and push. The bot wakes on the schedule, rebuilds from the
+notes it wrote anyway, and the site is current with no one remembering to
+update it.
+
+**On GitHub Pages, no bot awake.** Push the pack to a repo, turn on Pages for
+the branch, and keep `.github/workflows/update.yml`. It runs daily at 06:00 UTC
+(and on manual dispatch only — a push trigger would make the commit loop),
+rebuilds `index.html` from the repo's `instance/`, commits it, and Pages
+serves it. (Edit the cron line to change the hour.)
+
+## Design
+
+This instance: blue-grey ledger paper, near-black ink, one ledger-red accent;
+Libre Franklin + IBM Plex Serif; the ledger spine down "Recent work" is the
+signature. To re-skin for another bot, change the five colour tokens at the top
+of `template.html`.
